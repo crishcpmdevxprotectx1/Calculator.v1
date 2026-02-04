@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculator</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+body{
+  margin:0;
+  background:#000;
+  height:100vh;
+  overflow:hidden;
+}
+
+/* CALCULATOR */
+.calculator{
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  padding:20px;
+}
+
+.display{
+  flex:1;
+  color:#fff;
+  font-size:56px;
+  text-align:right;
+  padding:20px 10px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:flex-end;
+  word-break:break-all;
+}
+
+.buttons{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:14px;
+}
+
+button{
+  height:78px;
+  border-radius:50%;
+  border:none;
+  font-size:26px;
+  background:#2b2b2b;
+  color:#fff;
+}
+
+button.operator{
+  background:#3a3a3a;
+}
+
+button.ac,
+button.equal{
+  background:#e5e5e5;
+  color:#000;
+}
+
+button:active{
+  opacity:.7;
+}
+
+/* FULLSCREEN BACKGROUND */
+#secretVideoContainer{
+  position: fixed;
+  inset: 0;
+  background: #000;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+/* BORDER / FRAME */
+#secretVideoWrapper{
+  padding: 10px;          /* kapal ng border */
+  background: #222;       /* kulay ng border */
+  border-radius: 14px;
+}
+
+/* VIDEO – WALANG CROP */
+#secretVideo{
+  width: 80vmin;
+  height: 80vmin;
+  object-fit: contain;    /* 🔑 ITO ANG IMPORTANTE */
+  background: #000;
+  border-radius: 10px;
+  display: block;
+}
+</style>
+</head>
+
+<body>
+
+<!-- CALCULATOR -->
+<div class="calculator" id="calculator">
+  <div class="display" id="display">0</div>
+
+  <div class="buttons">
+    <button class="ac" onclick="clearAll()">AC</button>
+    <button class="operator" onclick="append('(')">(</button>
+    <button class="operator" onclick="append('%')">%</button>
+    <button class="operator" onclick="appendOperator('÷')">÷</button>
+
+    <button onclick="append('7')">7</button>
+    <button onclick="append('8')">8</button>
+    <button onclick="append('9')">9</button>
+    <button class="operator" onclick="appendOperator('×')">×</button>
+
+    <button onclick="append('4')">4</button>
+    <button onclick="append('5')">5</button>
+    <button onclick="append('6')">6</button>
+    <button class="operator" onclick="appendOperator('-')">−</button>
+
+    <button onclick="append('1')">1</button>
+    <button onclick="append('2')">2</button>
+    <button onclick="append('3')">3</button>
+    <button class="operator" onclick="appendOperator('+')">+</button>
+
+    <button onclick="append('0')">0</button>
+    <button onclick="append('.')">.</button>
+    <button onclick="backspace()">⌫</button>
+    <button class="equal" onclick="calculate()">=</button>
+  </div>
+</div>
+
+<!-- SECRET VIDEO -->
+<div id="secretVideoContainer">
+  <video
+    id="secretVideo"
+    controls
+    autoplay
+    playsinline
+    poster="POSTER_URL_HERE">
+    <source src="relaps.mp4" type="video/mp4">
+  </video>
+</div>
+
+<script>
+let display = document.getElementById("display");
+let expression = "";
+let secretPlayed = false;
+
+const videoContainer = document.getElementById("secretVideoContainer");
+const video = document.getElementById("secretVideo");
+const calculator = document.getElementById("calculator");
+
+function append(value){
+  if(display.innerText === "0"){
+    display.innerText = value;
+  }else{
+    display.innerText += value;
+  }
+  expression += value;
+}
+
+function appendOperator(symbol){
+  display.innerText += symbol;
+
+  if(symbol === "×") expression += "*";
+  else if(symbol === "÷") expression += "/";
+  else expression += symbol;
+}
+
+function clearAll(){
+  display.innerText = "0";
+  expression = "";
+}
+
+function backspace(){
+  display.innerText = display.innerText.slice(0,-1) || "0";
+  expression = expression.slice(0,-1);
+}
+
+function calculate(){
+
+  // 🔐 SECRET TRIGGER
+  if(display.innerText === "143" && !secretPlayed){
+    secretPlayed = true;
+    playSecretVideo();
+    return;
+  }
+
+  try{
+    display.innerText = eval(expression);
+    expression = display.innerText;
+  }catch{
+    display.innerText = "Error";
+    expression = "";
+  }
+}
+
+function playSecretVideo(){
+  calculator.style.display = "none";
+  videoContainer.style.display = "flex";
+
+  // force fullscreen
+  if(video.requestFullscreen){
+    video.requestFullscreen();
+  }
+
+  video.play();
+}
+
+// pag tapos ng video, balik calculator
+video.addEventListener("ended", ()=>{
+  exitVideo();
+});
+
+// pag nag-exit fullscreen
+document.addEventListener("fullscreenchange", ()=>{
+  if(!document.fullscreenElement && videoContainer.style.display === "flex"){
+    exitVideo();
+  }
+});
+
+function exitVideo(){
+  video.pause();
+  video.currentTime = 0;
+  videoContainer.style.display = "none";
+  calculator.style.display = "flex";
+  clearAll();
+}
+</script>
+
+</body>
+</html>
