@@ -3,72 +3,64 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Calculator</title>
+<title>Secret Calculator</title>
 
 <style>
-*{
-  box-sizing:border-box;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-}
+* { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
 
-body{
-  margin:0;
-  background:#000;
-  height:100vh;
-  overflow:hidden;
+body {
+  margin: 0;
+  background: #000;
+  height: 100vh;
+  overflow: hidden;
 }
 
 /* CALCULATOR */
-.calculator{
-  height:100vh;
-  display:flex;
-  flex-direction:column;
-  padding:20px;
+.calculator {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
 }
 
-.display{
-  flex:1;
-  color:#fff;
-  font-size:56px;
-  text-align:right;
-  padding:20px 10px;
-  display:flex;
-  align-items:flex-end;
-  justify-content:flex-end;
-  word-break:break-all;
+.display {
+  flex: 1;
+  color: #fff;
+  font-size: 56px;
+  text-align: right;
+  padding: 20px 10px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  word-break: break-all;
 }
 
-.buttons{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:14px;
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
 }
 
-button{
-  height:78px;
-  border-radius:50%;
-  border:none;
-  font-size:26px;
-  background:#2b2b2b;
-  color:#fff;
+button {
+  height: 78px;
+  border-radius: 50%;
+  border: none;
+  font-size: 26px;
+  background: #2b2b2b;
+  color: #fff;
 }
 
-button.operator{
-  background:#3a3a3a;
+button.operator { background: #3a3a3a; }
+
+button.ac, button.equal {
+  background: #e5e5e5;
+  color: #000;
 }
 
-button.ac,
-button.equal{
-  background:#e5e5e5;
-  color:#000;
-}
+button:active { opacity: 0.7; }
 
-button:active{
-  opacity:.7;
-}
-
-/* FULLSCREEN BACKGROUND */
-#secretVideoContainer{
+/* SECRET VIDEO BACKGROUND */
+#secretVideoContainer {
   position: fixed;
   inset: 0;
   background: #000;
@@ -79,17 +71,20 @@ button:active{
 }
 
 /* BORDER / FRAME */
-#secretVideoWrapper{
-  padding: 10px;          /* kapal ng border */
-  background: #222;       /* kulay ng border */
+#secretVideoWrapper {
+  padding: 10px;
+  background: #222;
   border-radius: 14px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
-/* VIDEO – WALANG CROP */
-#secretVideo{
+/* VIDEO */
+#secretVideo {
   width: 80vmin;
   height: 80vmin;
-  object-fit: contain;    /* 🔑 ITO ANG IMPORTANTE */
+  object-fit: contain; /* WALANG BAWAS SA GILID */
   background: #000;
   border-radius: 10px;
   display: block;
@@ -133,14 +128,15 @@ button:active{
 
 <!-- SECRET VIDEO -->
 <div id="secretVideoContainer">
-  <video
-    id="secretVideo"
-    controls
-    autoplay
-    playsinline
-    poster="POSTER_URL_HERE">
-    <source src="relaps.mp4" type="video/mp4">
-  </video>
+  <div id="secretVideoWrapper">
+    <video
+      id="secretVideo"
+      playsinline
+      controls
+      poster="POSTER_URL_HERE">
+      <source src="VIDEO_URL_HERE" type="video/mp4">
+    </video>
+  </div>
 </div>
 
 <script>
@@ -148,14 +144,14 @@ let display = document.getElementById("display");
 let expression = "";
 let secretPlayed = false;
 
+const calculator = document.getElementById("calculator");
 const videoContainer = document.getElementById("secretVideoContainer");
 const video = document.getElementById("secretVideo");
-const calculator = document.getElementById("calculator");
 
 function append(value){
   if(display.innerText === "0"){
     display.innerText = value;
-  }else{
+  } else {
     display.innerText += value;
   }
   expression += value;
@@ -180,9 +176,8 @@ function backspace(){
 }
 
 function calculate(){
-
-  // 🔐 SECRET TRIGGER
-  if(display.innerText === "143" && !secretPlayed){
+  // TRIM spaces bago icheck
+  if(display.innerText.trim() === "143" && !secretPlayed){
     secretPlayed = true;
     playSecretVideo();
     return;
@@ -201,20 +196,20 @@ function playSecretVideo(){
   calculator.style.display = "none";
   videoContainer.style.display = "flex";
 
-  // force fullscreen
+  // Auto-play requires user gesture on mobile
+  video.muted = false;
+  video.play().catch(()=>console.log("User gesture required"));
+
+  // Fullscreen
   if(video.requestFullscreen){
     video.requestFullscreen();
   }
-
-  video.play();
 }
 
-// pag tapos ng video, balik calculator
-video.addEventListener("ended", ()=>{
-  exitVideo();
-});
+// Pag natapos ang video → balik calculator
+video.addEventListener("ended", exitVideo);
 
-// pag nag-exit fullscreen
+// Pag nag-exit fullscreen
 document.addEventListener("fullscreenchange", ()=>{
   if(!document.fullscreenElement && videoContainer.style.display === "flex"){
     exitVideo();
