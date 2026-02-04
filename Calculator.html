@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Secret Calculator</title>
+<title>Secret Calculator App</title>
 
 <style>
 * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
@@ -70,7 +70,7 @@ button:active { opacity: 0.7; }
   z-index: 9999;
 }
 
-/* BORDER / FRAME */
+/* VIDEO BORDER / FRAME */
 #secretVideoWrapper {
   padding: 10px;
   background: #222;
@@ -84,57 +84,51 @@ button:active { opacity: 0.7; }
 #secretVideo {
   width: 80vmin;
   height: 80vmin;
-  object-fit: contain; /* WALANG BAWAS SA GILID */
+  object-fit: contain; /* WALANG CROP SA GILID */
   background: #000;
   border-radius: 10px;
   display: block;
 }
 </style>
 </head>
-
 <body>
 
 <!-- CALCULATOR -->
 <div class="calculator" id="calculator">
   <div class="display" id="display">0</div>
-
   <div class="buttons">
-    <button class="ac" onclick="clearAll()">AC</button>
-    <button class="operator" onclick="append('(')">(</button>
-    <button class="operator" onclick="append('%')">%</button>
-    <button class="operator" onclick="appendOperator('÷')">÷</button>
+    <button class="ac">AC</button>
+    <button class="operator">(</button>
+    <button class="operator">%</button>
+    <button class="operator">÷</button>
 
-    <button onclick="append('7')">7</button>
-    <button onclick="append('8')">8</button>
-    <button onclick="append('9')">9</button>
-    <button class="operator" onclick="appendOperator('×')">×</button>
+    <button>7</button>
+    <button>8</button>
+    <button>9</button>
+    <button class="operator">×</button>
 
-    <button onclick="append('4')">4</button>
-    <button onclick="append('5')">5</button>
-    <button onclick="append('6')">6</button>
-    <button class="operator" onclick="appendOperator('-')">−</button>
+    <button>4</button>
+    <button>5</button>
+    <button>6</button>
+    <button class="operator">−</button>
 
-    <button onclick="append('1')">1</button>
-    <button onclick="append('2')">2</button>
-    <button onclick="append('3')">3</button>
-    <button class="operator" onclick="appendOperator('+')">+</button>
+    <button>1</button>
+    <button>2</button>
+    <button>3</button>
+    <button class="operator">+</button>
 
-    <button onclick="append('0')">0</button>
-    <button onclick="append('.')">.</button>
-    <button onclick="backspace()">⌫</button>
-    <button class="equal" onclick="calculate()">=</button>
+    <button>0</button>
+    <button>.</button>
+    <button>⌫</button>
+    <button class="equal">=</button>
   </div>
 </div>
 
 <!-- SECRET VIDEO -->
 <div id="secretVideoContainer">
   <div id="secretVideoWrapper">
-    <video
-      id="secretVideo"
-      playsinline
-      controls
-      poster="POSTER_URL_HERE">
-      <source src="relaps.mp4" type="video/mp4">
+    <video id="secretVideo" playsinline poster="POSTER_URL_HERE">
+      <source src=" relaps.mp4" type="video/mp4">
     </video>
   </div>
 </div>
@@ -148,20 +142,40 @@ const calculator = document.getElementById("calculator");
 const videoContainer = document.getElementById("secretVideoContainer");
 const video = document.getElementById("secretVideo");
 
+// --------------- BUTTON EVENTS ----------------
+document.querySelectorAll('.buttons button').forEach(btn => {
+  btn.addEventListener('click', ()=>{
+    const val = btn.innerText;
+    if(btn.classList.contains('operator')){
+      appendOperator(val);
+    } else if(btn.classList.contains('ac')){
+      clearAll();
+    } else if(btn.classList.contains('equal')){
+      calculate();
+    } else if(val === "⌫"){
+      backspace();
+    } else {
+      append(val);
+    }
+  });
+});
+
+// --------------- CALCULATOR FUNCTIONS ----------------
 function append(value){
   if(display.innerText === "0"){
     display.innerText = value;
+    expression = value;
   } else {
     display.innerText += value;
+    expression += value;
   }
-  expression += value;
 }
 
 function appendOperator(symbol){
   display.innerText += symbol;
-
   if(symbol === "×") expression += "*";
   else if(symbol === "÷") expression += "/";
+  else if(symbol === "−") expression += "-";
   else expression += symbol;
 }
 
@@ -176,40 +190,36 @@ function backspace(){
 }
 
 function calculate(){
-  // TRIM spaces bago icheck
+  // --- SECRET TRIGGER 143 ---
   if(display.innerText.trim() === "143" && !secretPlayed){
     secretPlayed = true;
     playSecretVideo();
     return;
   }
 
-  try{
+  try {
     display.innerText = eval(expression);
     expression = display.innerText;
-  }catch{
+  } catch {
     display.innerText = "Error";
     expression = "";
   }
 }
 
+// --------------- SECRET VIDEO FUNCTIONS ----------------
 function playSecretVideo(){
   calculator.style.display = "none";
   videoContainer.style.display = "flex";
 
-  // Auto-play requires user gesture on mobile
-  video.muted = false;
-  video.play().catch(()=>console.log("User gesture required"));
+  // Mobile autoplay fix
+  video.muted = true;
+  video.play().then(()=>{ video.muted = false; }).catch(()=>console.log("User gesture needed"));
 
   // Fullscreen
-  if(video.requestFullscreen){
-    video.requestFullscreen();
-  }
+  if(video.requestFullscreen) video.requestFullscreen();
 }
 
-// Pag natapos ang video → balik calculator
 video.addEventListener("ended", exitVideo);
-
-// Pag nag-exit fullscreen
 document.addEventListener("fullscreenchange", ()=>{
   if(!document.fullscreenElement && videoContainer.style.display === "flex"){
     exitVideo();
